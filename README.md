@@ -6,14 +6,51 @@
 
 `0.3.0 · Developer preview`  `Linux · Debian 13 target`  `NexOS code · MIT`
 
-[Quick start](#quick-start) · [First experiment](#first-experiment) · [Build the OS](#build-the-os) · [Contribute](#contribute)
+**[Download the live ISO · 595 MiB](https://github.com/ichitrang/nexOS/releases/download/v0.3.0-live/NexOS-0.3.0-live-amd64.iso)** · [VM setup](#try-nexos-in-a-virtual-machine) · [Source setup](#quick-start) · [First experiment](#first-experiment) · [Build the OS](#build-the-os) · [Contribute](#contribute)
 
 </div>
 
 NexOS is an experimental Linux-based operating system project. Its Control Center brings file search, workspace recovery, system health and guided automation together. **You can try it on an existing Linux desktop without building a kernel, installing a model or creating a cloud account.**
 
+## Try NexOS in a virtual machine
+
+[Download NexOS 0.3.0 for x86-64](https://github.com/ichitrang/nexOS/releases/download/v0.3.0-live/NexOS-0.3.0-live-amd64.iso) · [Release notes and checksums](https://github.com/ichitrang/nexOS/releases/tag/v0.3.0-live) · [VM screenshots (ZIP)](https://github.com/ichitrang/nexOS/releases/download/v0.3.0-live/vm-evidence.zip)
+
+No GitHub login, source checkout or installation is required. Download the **.iso** file directly. Leave it intact.
+
 > [!IMPORTANT]
-> This is a source preview. Neither the custom VM nor the live ISO has been boot-verified. Use disposable data and a test VM for image work. Keep your primary computer and real credentials out of testing.
+> This experimental live session logs in automatically. **Changes disappear at shutdown.** Use sample files only. There is no installer. Keep host disks and shared folders disconnected.
+
+1. Create a new x86-64 Linux VM. Choose Debian 64-bit if asked. On Apple Silicon in UTM, select **Emulate** and **x86_64**. Emulation can be slow.
+2. Assign **2 CPUs and 4 GiB RAM**. Use standard VGA, turn off networking and skip unattended installation. No virtual hard disk is required.
+3. Attach `NexOS-0.3.0-live-amd64.iso` as a virtual CD/DVD and boot from it. If the VM reports no bootable device, check the attached file and boot order.
+4. Let **Start live desktop** run. Xfce should log in and launch NexOS Control Center. Look for **Local session**, then try the [workspace example](#first-experiment). If you close the window, run `nexos-desktop` in the guest terminal.
+5. Log out and shut down from the Xfce menu when finished.
+
+<details>
+<summary><strong>Verify the ISO or launch with QEMU</strong></summary>
+
+Compare your file's SHA-256 with the value below. Run the command for your host from the download directory.
+
+```text
+4cf3fc59c17da65ba2eddbd304f3a40466361433a6c5c4752589f8176d9ff4f8
+```
+
+| Host | Command |
+| --- | --- |
+| macOS | `shasum -a 256 NexOS-0.3.0-live-amd64.iso` |
+| Linux | `sha256sum NexOS-0.3.0-live-amd64.iso` |
+| Windows PowerShell | `Get-FileHash .\NexOS-0.3.0-live-amd64.iso -Algorithm SHA256` |
+
+If QEMU is installed, launch directly from the same directory.
+
+```sh
+qemu-system-x86_64 -machine q35 -m 4096 -smp 2 -vga std -nic none -boot d -cdrom NexOS-0.3.0-live-amd64.iso
+```
+
+</details>
+
+**Tested scope** · [QEMU BIOS and UEFI boots](https://github.com/ichitrang/nexOS/actions/runs/51609836234) reached the graphical Control Center using Debian’s packaged kernel. UTM, other hypervisors, Secure Boot, physical machines and full application behavior remain unverified. The custom kernel and installer builds are separate experiments.
 
 ## Why try NexOS?
 
@@ -26,7 +63,7 @@ Imagine you are about to reorganize a project. Find your notes, save a recovery 
 | Know what automation will do | Review an ordered list of allowed operations. The assistant offers advice and cannot approve its own actions. A failure stops later steps. |
 | Plan for low disk space | Health tracks usage locally and estimates when the disk could reach 90% capacity once enough consistent history exists. |
 
-The project suits Linux developers, students and people exploring local tools. If you need a tested installer or a dependable daily desktop, wait for [boot and hardware validation](NexOS/docs/VALIDATION.md).
+The project suits Linux developers, students and people exploring local tools. If you need a tested installer or a dependable daily desktop, wait for installer and hardware validation.
 
 <details>
 <summary><strong>See the interface</strong> · Historical v0.2 screenshot</summary>
@@ -80,7 +117,7 @@ A browser should open. If it does not, copy the private URL printed in the termi
 4. Under **Workspace time machine**, name a snapshot `friday` and select **Create**. Change the note and save it.
 5. Restore `friday` in this disposable workspace. Reopen the note to see the original sentence. Rebuild the index after edits or restores.
 
-**To stop**, press Ctrl+C in the terminal. Run `unset NEXOS_HOME` to return to the default store for future launches. The temporary directory may remain on disk. Running step 3 again starts a fresh demo.
+**For a source launch only**, press Ctrl+C in the terminal. Run `unset NEXOS_HOME` to return to the default store for future launches. The temporary directory may remain on disk. Running step 3 again starts a fresh demo.
 
 <details>
 <summary><strong>Terminal only?</strong> Try search without a browser</summary>
@@ -115,10 +152,11 @@ Look for `notes.md` and `[Orchid] needs water on Friday.` in the output. The ini
 
 ## Build the OS
 
-Use a disposable Debian 13 x86-64 builder. The two build paths have different kernels and require separate validation.
+Use a disposable Debian 13 x86-64 builder. The live preview uses a different build script from the installer experiment.
 
 | Target | Start here |
 | --- | --- |
+| Published live preview | See the [build and VM workflow](.github/workflows/live-preview.yml) and [live builder](NexOS/scripts/build-preview.sh). The release uses the tested artifact. New builds may select newer packages. |
 | Custom QEMU guest | For a sparse checkout, run `git sparse-checkout add linux-master` at the root. Follow the [Linux 7.4-rc4 build guide](NexOS/docs/BUILD.md). |
 | Live ISO and graphical installer | Follow the [live image recipe](NexOS/docs/LIVE_ISO.md) with Debian’s packaged kernel. Use a blank virtual disk for installer tests. |
 
@@ -130,7 +168,7 @@ Pick one task, share your approach in the issue and open a focused pull request.
 
 - **Documentation** · [Expand the first search example into a tested user guide walkthrough](https://github.com/ichitrang/nexOS/issues/1)
 - **Linux sources** · [Trace the bundled kernel to upstream](https://github.com/ichitrang/nexOS/issues/2)
-- **VM testing** · [Record the first live ISO boot attempt](https://github.com/ichitrang/nexOS/issues/3)
+- **VM testing** · [Help reproduce live image results](https://github.com/ichitrang/nexOS/issues/3)
 
 [Roadmap](ROADMAP.md) · [User guide](NexOS/docs/USER_GUIDE.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Report security concerns privately](SECURITY.md)
 
