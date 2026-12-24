@@ -1,0 +1,81 @@
+name: Publish verified NexOS 0.3.0
+on:
+  push:
+    branches: [publish/live-030-once]
+permissions:
+  actions: read
+  contents: write
+concurrency: nexos-live-030-publication
+jobs:
+  publish:
+    if: github.repository == 'ichitrang/nexOS' && github.actor == 'ichitrang'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_REPO: ichitrang/nexOS
+      TAG: v0.3.0-live
+      ISO: NexOS-0.3.0-live-amd64.iso
+      REV: fad1e8e32441844c9de8d877b9a25a0b261625b8
+    steps:
+      - name: Verify original GitHub artifact and tested ISO
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/$GH_REPO/actions/artifacts/17778051547/zip > image.zip
+          echo "f6e121a5db36cba0cc55f4b4f21298628681e9398a8a3b0a4aa217172b479e00  image.zip" | sha256sum -c -
+          mkdir assets
+          unzip -q image.zip -d assets
+          cd assets
+          test "$(cat source-commit.txt)" = "$REV"
+          echo "4cf3fc59c17da65ba2eddbd304f3a40466361433a6c5c4752589f8176d9ff4f8  $ISO" | sha256sum -c -
+          sha256sum -c SHA256SUMS
+          gh api repos/$GH_REPO/actions/artifacts/17776654425/zip > vm-evidence.zip
+          echo "e1d6dbc320fd39d83182413400a366a7b6af05b38c15319fc8a2359e89655af7  vm-evidence.zip" | sha256sum -c -
+      - name: Collect corresponding Debian source packages
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xorriso squashfs-tools
+          xorriso -osirrox on -indev "assets/$ISO" -extract /live/filesystem.squashfs fs.sq
+          unsquashfs -no-progress fs.sq var/lib/dpkg/status
+          dpkg-query --admindir="$PWD/squashfs-root/var/lib/dpkg" -W -f='${source:Package}=${source:Version}\n' | sort -u > sources.txt
+          echo 'grub2=2.12-9+deb13u4' >>sources.txt
+          dpkg-query --admindir="$PWD/squashfs-root/var/lib/dpkg" -W -f='${Built-Using}\n' | grep -oE '[a-z0-9.+-]+ \(= [^)]*\)' | sed 's/ (= /=/;s/)$//' >>sources.txt || true
+          sort -u sources.txt >assets/debian-sources.txt
+          grep '^linux=' assets/debian-sources.txt
+          mkdir sources
+          docker run --rm -i -v "$PWD/sources:/sources" -v "$PWD/assets/debian-sources.txt:/manifest:ro" debian:13 bash -se <<'BUILD'
+          set -eo pipefail
+          printf '%s\n' 'deb-src http://deb.debian.org/debian trixie main' 'deb-src http://deb.debian.org/debian-security trixie-security main' >/etc/apt/sources.list
+          apt-get -o Acquire::Retries=5 update -qq
+          cd /sources
+          chown _apt /sources
+          xargs -a /manifest -n 100 apt-get -o Acquire::Retries=5 --only-source --download-only -q source
+          BUILD
+          tar -cf - sources | split -b 1500M -d - assets/debian-source.tar.part-
+          cd assets
+          sha256sum debian-source.tar.part-* > debian-source.sha256
+          ls -lh
+      - name: Publish only after all assets are ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat >notes.md <<'NOTES'
+          ## [Download NexOS for x86-64 (595 MiB ISO)](https://github.com/ichitrang/nexOS/releases/download/v0.3.0-live/NexOS-0.3.0-live-amd64.iso)
+
+          Experimental live preview. Attach the ISO as a virtual DVD in a new x86-64 VM with 2 CPUs, 4 GiB RAM and standard VGA. No disk or network needed. Start the default menu entry. The live user logs in automatically. Use sample data only. Changes disappear on shutdown. No installer is included.
+
+          [QEMU BIOS and UEFI startup checks](https://github.com/ichitrang/nexOS/actions/runs/51609836234) reached the Control Center. Other hypervisors, physical machines, Secure Boot and full app behavior have not been validated.
+
+          SHA-256 of the ISO is `4cf3fc59c17da65ba2eddbd304f3a40466361433a6c5c4752589f8176d9ff4f8`. See START-HERE.txt for launch commands and vm-evidence.zip for screenshots.
+
+          This unofficial Debian 13 derivative uses Debian's packaged kernel. Original NexOS components are MIT licensed. Debian components keep their own licenses and notices in /usr/share/doc. The tagged source contains the build scripts. The bundled linux-master directory is separate from this live image. Debian source archives are optional for users. To extract them, download every numbered part and run `cat debian-source.tar.part-* | tar -xf -` in an empty directory.
+          NOTES
+          gh release create "$TAG" assets/* --target "$REV" --title "NexOS 0.3.0 · Live developer preview" --notes-file notes.md --prerelease --draft
+          gh release edit "$TAG" --draft=false
+      - name: Verify complete public download without authentication
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GH_REPO/releases/download/$TAG/$ISO" -o anonymous.iso
+          echo "4cf3fc59c17da65ba2eddbd304f3a40466361433a6c5c4752589f8176d9ff4f8  anonymous.iso" | sha256sum -c -
