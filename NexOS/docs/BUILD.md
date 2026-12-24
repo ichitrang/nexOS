@@ -31,16 +31,14 @@ sudo apt install -y build-essential binutils bison flex bc perl python3 python3-
   qemu-system-x86 qemu-system-gui qemu-utils bubblewrap
 ```
 
-Extract on Linux to preserve executable mode bits and symlinks:
+From a full Git checkout on a case-sensitive Linux filesystem, run:
+
 ```bash
-mkdir -p ~/nexos-build
-cd ~/nexos-build
-unzip /path/to/NexOS-Desktop-0.3.0-full-source.zip
 cd NexOS
 make test
 ```
-If unpacking on macOS/Windows, do not rezip through a GUI that dereferences
-symlinks. The expected sibling folders are `NexOS/` and `linux-master/`.
+
+For a sparse checkout, run `git sparse-checkout add linux-master` from the repository root first. Preserve executable modes and symlinks. The expected sibling folders are `NexOS/` and `linux-master/`. See [source review](SOURCE_REVIEW.md) for the import's verification status.
 
 ## 3. Build the supplied Linux kernel
 
@@ -135,8 +133,8 @@ unique ID:
 ```bash
 ./scripts/build-kernel.sh
 sudo ./scripts/build-rootfs.sh
-python3 scripts/releases.py stage 0.2.1-preview
-python3 scripts/releases.py activate 0.2.1-preview
+python3 scripts/releases.py stage 0.3.0-preview-2
+python3 scripts/releases.py activate 0.3.0-preview-2
 python3 scripts/releases.py status
 ./scripts/run-vm.sh
 ```

@@ -1,0 +1,26 @@
+name: NexOS source checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: NexOS
+      - name: Check runtime dependencies
+        run: |
+          /usr/bin/python3 -c "import cryptography, sqlite3; sqlite3.connect(':memory:').execute('CREATE VIRTUAL TABLE t USING fts5(body)')"
+          node --version
+      - name: Test NexOS without building images
+        run: make check
+        env:
+          PYTHON: /usr/bin/python3
+          NEXOS_HOME: ${{ runner.temp }}/nexos-test

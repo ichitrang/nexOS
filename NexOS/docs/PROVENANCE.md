@@ -9,7 +9,7 @@ Input: `linux-master.zip`
   `EXTRAVERSION=-rc4`)
 - Kernel Makefile name: Baby Opossum Posse
 
-The full distribution is made by preserving all entries of the uploaded
+The original full ZIP distribution was described as preserving all entries of the uploaded
 ZIP and appending `NexOS/` and `START_HERE.md`. No original kernel entries
 are intentionally modified. No external kernel source was substituted.
 An upstream Git commit or cryptographic signature was not established.
@@ -18,7 +18,7 @@ Linux retains its original COPYING file, license notices, copyright and
 source. The top-level kernel COPYING specifies GPL-2.0 with the Linux
 syscall exception. See `linux-master/COPYING` and
 `linux-master/LICENSES/`. New NexOS source and documentation use the
-included MIT license. This is a proposed licensing decision for new work.
+included MIT license. See [the source review](SOURCE_REVIEW.md) for the Git import and review scope.
 Debian rootfs packages are acquired separately by the user's build and
 retain their own licenses. If distributing binary images, comply with
 applicable license, corresponding-source and notice obligations. No model
