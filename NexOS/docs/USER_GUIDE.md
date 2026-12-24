@@ -45,6 +45,37 @@ content and snippets stay local to the selected store. Rebuild after editing
 files. This is not a secret scanner: non-hidden documents may still contain
 confidential information. No whole-disk crawler is enabled.
 
+### First search with sample data (temporary store)
+
+To try search without touching your real store or documents, point `NEXOS_HOME` at a temporary directory and use a small sample file. This keeps the experiment isolated and easy to delete afterwards.
+
+```bash
+# 1. Create a private temporary store (mode 0700, as required).
+tmp=$(mktemp -d)
+chmod 700 "$tmp"
+export NEXOS_HOME="$tmp"
+nexctl init
+
+# 2. Add one sample document to its workspace.
+mkdir -p "$NEXOS_HOME/workspace"
+printf '%s\n' 'OAuth authentication uses an access token.' > "$NEXOS_HOME/workspace/project-notes.md"
+
+# 3. Index the workspace, then search it.
+nexctl index
+nexctl search "OAuth authentication"
+```
+
+The search result should point to `project-notes.md`, showing that the sample document was indexed and matched. If it does not, check that `NEXOS_HOME` still points at the temporary directory in the same shell and that the file is under its `workspace/` directory, then run `nexctl index` again.
+
+When you are done, remove the temporary store and unset the variable so later commands use your normal store again:
+
+```bash
+rm -rf "$tmp"
+unset NEXOS_HOME
+```
+
+Only use sample data for a first run like this; do not copy sensitive documents into a temporary store just to test search.
+
 ## Workspace time machine
 
 ```bash
