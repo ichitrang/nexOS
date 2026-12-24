@@ -4,8 +4,8 @@
 set -euo pipefail
 [[ $(id -u) == 0 && -f /.dockerenv && $(uname -m) == x86_64 ]]
 export DEBIAN_FRONTEND=noninteractive
-apt-get update
-apt-get install -y --no-install-recommends mmdebstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools ca-certificates
+apt-get -o Acquire::Retries=5 update
+apt-get -o Acquire::Retries=5 install -y --no-install-recommends mmdebstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin grub-common mtools dosfstools ca-certificates
 mkdir /build
 cd /build
 packages=(
@@ -17,7 +17,7 @@ packages=(
   libgl1-mesa-dri libglx-mesa0 librsvg2-common bubblewrap iproute2 procps ca-certificates
   network-manager network-manager-gnome xdg-user-dirs
 )
-mmdebstrap --variant=minbase --include="$(IFS=,; echo "${packages[*]}")" trixie root \
+mmdebstrap --aptopt="Acquire::Retries 5" --variant=minbase --include="$(IFS=,; echo "${packages[*]}")" trixie root \
  'deb https://deb.debian.org/debian trixie main' \
  'deb https://deb.debian.org/debian-security trixie-security main'
 bash /src/NexOS/scripts/install-layer.sh /build/root desktop
