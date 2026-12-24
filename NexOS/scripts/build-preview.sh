@@ -34,10 +34,10 @@ printf '127.0.0.1 localhost\n127.0.1.1 nexos\n::1 localhost\n' >root/etc/hosts
 chroot root useradd -m -s /bin/bash -G audio,video,plugdev nexos
 chroot root passwd -l root
 chroot root passwd -l nexos
-systemctl --root=/build/root enable lightdm.service NetworkManager.service
-systemctl --root=/build/root set-default graphical.target
+chroot root systemctl --root=/ enable lightdm.service NetworkManager.service
+chroot root systemctl --root=/ set-default graphical.target
 mkdir -p root/etc/systemd/user/default.target.wants
-ln -s /usr/lib/systemd/user/nexos-monitor.service root/etc/systemd/user/default.target.wants/
+ln -sf /usr/lib/systemd/user/nexos-monitor.service root/etc/systemd/user/default.target.wants/
 test -f root/usr/share/xsessions/xfce.desktop
 test -f root/usr/lib/systemd/user/nexos-monitor.service
 test -x root/usr/bin/nexctl
@@ -51,12 +51,12 @@ mkdir -p iso/boot/grub iso/live
 cp -L root/boot/vmlinuz-* iso/live/vmlinuz
 cp -L root/boot/initrd.img-* iso/live/initrd.img
 chroot root lsinitramfs /boot/"$(basename root/boot/initrd.img-*)" >init-files
-grep -x 'scripts/live' init-files
+grep -E "(^|/)scripts/live$" init-files
 cat >iso/boot/grub/grub.cfg <<'GRUB'
 set default=0
 set timeout=3
 menuentry "NexOS 0.3.0 - Start live desktop" {
- linux /live/vmlinuz boot=live nopersistence hostname=nexos console=ttyS0,115200 console=tty0 quiet
+ linux /live/vmlinuz boot=live nopersistence hostname=nexos console=tty0 console=ttyS0,115200
  initrd /live/initrd.img
 }
 menuentry "NexOS - Basic graphics" {

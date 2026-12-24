@@ -31,6 +31,7 @@ boot() (
     fi
     tail -4 "$prefix.txt"
   done
+  tail -40 "$prefix.serial" | sed -E "s/session=[^ ]+/session=REDACTED/g"
   echo "Failed to verify $mode desktop"
   exit 1
 )
