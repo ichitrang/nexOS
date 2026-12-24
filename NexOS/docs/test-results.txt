@@ -1,0 +1,40 @@
+python3 -m unittest discover -s tests -v
+test_ai_advisory_only (test_desktop.DesktopTests.test_ai_advisory_only) ... ok
+test_create_no_overwrite (test_desktop.DesktopTests.test_create_no_overwrite) ... ok
+test_edit_search_snapshot_restore (test_desktop.DesktopTests.test_edit_search_snapshot_restore) ... ok
+test_http_session_and_origin (test_desktop.DesktopTests.test_http_session_and_origin) ... ok
+test_metrics_actual (test_desktop.DesktopTests.test_metrics_actual) ... ok
+test_reject_escape_and_symlinks (test_desktop.DesktopTests.test_reject_escape_and_symlinks) ... ok
+test_tasks_validation (test_desktop.DesktopTests.test_tasks_validation) ... ok
+test_corrupt_index_quarantine (test_nexos.CoreTests.test_corrupt_index_quarantine) ... ok
+test_duplicate_snapshot_rejected (test_nexos.CoreTests.test_duplicate_snapshot_rejected) ... ok
+test_health (test_nexos.CoreTests.test_health) ... ok
+test_index_search_and_privacy (test_nexos.CoreTests.test_index_search_and_privacy) ... ok
+test_monitor_event_transition (test_nexos.CoreTests.test_monitor_event_transition) ... ok
+test_private_store (test_nexos.CoreTests.test_private_store) ... ok
+test_restore_requires_confirmation (test_nexos.CoreTests.test_restore_requires_confirmation) ... ok
+test_sandbox_no_unsafe_fallback (test_nexos.CoreTests.test_sandbox_no_unsafe_fallback) ... ok
+test_sandbox_plan (test_nexos.CoreTests.test_sandbox_plan) ... ok
+test_snapshot_rejects_symlinks_and_bad_names (test_nexos.CoreTests.test_snapshot_rejects_symlinks_and_bad_names) ... ok
+test_snapshot_restore_and_preservation (test_nexos.CoreTests.test_snapshot_restore_and_preservation) ... ok
+test_corruption_prevents_activation (test_nexos.ReleaseTests.test_corruption_prevents_activation) ... ok
+test_duplicate_release_rejected (test_nexos.ReleaseTests.test_duplicate_release_rejected) ... ok
+test_release_switch_and_rollback (test_nexos.ReleaseTests.test_release_switch_and_rollback) ... ok
+test_traversal_rejected (test_nexos.ReleaseTests.test_traversal_rejected) ... ok
+test_malicious_transfer_path (test_platform.CryptoTests.test_malicious_transfer_path) ... ok
+test_release_signature (test_platform.CryptoTests.test_release_signature) ... ok
+test_transfer (test_platform.CryptoTests.test_transfer) ... ok
+test_vault (test_platform.CryptoTests.test_vault) ... ok
+test_app_launch_policy (test_platform.PlatformTests.test_app_launch_policy) ... ok
+test_approved_workflow (test_platform.PlatformTests.test_approved_workflow) ... ok
+test_forecast (test_platform.PlatformTests.test_forecast) ... ok
+test_preferences (test_platform.PlatformTests.test_preferences) ... ok
+test_project (test_platform.PlatformTests.test_project) ... ok
+test_semantic_consent_and_ranking (test_platform.PlatformTests.test_semantic_consent_and_ranking) ... ok
+test_workflow_stop (test_platform.PlatformTests.test_workflow_stop) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 2.722s
+
+OK
+for file in scripts/*.sh; do bash -n "$file" || exit; done

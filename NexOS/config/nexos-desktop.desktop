@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=NexOS Control Center
+Comment=Local system intelligence and workspace tools
+Exec=/usr/bin/nexos-desktop
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Utility;
+StartupNotify=false

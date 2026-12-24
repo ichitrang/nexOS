@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=NexOS Desktop Branding
+Exec=nexos-session-branding
+OnlyShowIn=XFCE;
+Terminal=false

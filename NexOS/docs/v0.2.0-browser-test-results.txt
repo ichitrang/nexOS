@@ -1,0 +1,2 @@
+Transport: offline test bridge (no browser HTTP)
+PASS: six screen navigation, task create/complete, file create/edit, index/search, snapshot/restore, AI plan, dev controls, live health, security log; screenshots saved.
