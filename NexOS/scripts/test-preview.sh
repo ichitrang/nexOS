@@ -8,12 +8,16 @@ stat --format="%n %s bytes" *.iso
 mkdir -p ../evidence
 dir=$(realpath ../evidence)
 accel=(-accel tcg -cpu max)
-if [[ -r /dev/kvm && -w /dev/kvm ]]; then accel=(-accel kvm -cpu host); fi
+
 boot() (
   mode=$1
   shift
   prefix="$dir/$mode"
   sock="$RUNNER_TEMP/nexos-$mode.sock"
+  if [[ -e /dev/kvm ]]; then
+    sudo setfacl -m u:"$(id -un)":rw /dev/kvm || true
+    accel=(-accel kvm -accel tcg -cpu max)
+  fi
   qemu-system-x86_64 "${accel[@]}" -machine q35 -smp 2 -m 4096 -vga std \
     -display none -no-reboot -nic none -boot order=d -cdrom NexOS-0.3.0-live-amd64.iso \
     -serial file:"$prefix.serial" -monitor unix:"$sock",server=on,wait=off "$@" &
