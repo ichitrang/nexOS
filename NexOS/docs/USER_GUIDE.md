@@ -47,11 +47,18 @@ confidential information. No whole-disk crawler is enabled.
 
 ### First search with sample data (temporary store)
 
-To try search without touching your real store or documents, point `NEXOS_HOME` at a temporary directory and use a small sample file. This keeps the experiment isolated and easy to delete afterwards.
+To try search without touching your real store or documents, run the whole walkthrough in a subshell that points `NEXOS_HOME` at a temporary directory and uses a small sample file. Because it runs in a subshell, your existing `NEXOS_HOME` (if any) is left unchanged, and the temporary store is removed when the subshell exits.
 
 ```bash
-# 1. Create a private temporary store (mode 0700, as required).
-tmp=$(mktemp -d)
+(
+# 1. Create a private temporary store (mode 0700, as required). Stop
+# immediately if mktemp fails, so later commands never run against an
+# empty or unintended path, and validate the path before deleting it.
+tmp=$(mktemp -d) || { echo "mktemp failed; stopping." >&2; exit 1; }
+case "$tmp" in "${TMPDIR:-/tmp}"/*) ;; *) echo "Unexpected temporary path: $tmp" >&2; exit 1 ;; esac
+[ -n "$tmp" ] && [ -d "$tmp" ] || { echo "Temporary directory is missing; stopping." >&2; exit 1; }
+cleanup() { case "$tmp" in "${TMPDIR:-/tmp}"/*) [ -n "$tmp" ] && [ -d "$tmp" ] && rm -rf -- "$tmp" ;; *) echo "Refusing to remove unexpected path: $tmp" >&2 ;; esac; }
+trap cleanup EXIT
 chmod 700 "$tmp"
 export NEXOS_HOME="$tmp"
 nexctl init
@@ -63,18 +70,12 @@ printf '%s\n' 'OAuth authentication uses an access token.' > "$NEXOS_HOME/worksp
 # 3. Index the workspace, then search it.
 nexctl index
 nexctl search "OAuth authentication"
+)
 ```
 
-The search result should point to `project-notes.md`, showing that the sample document was indexed and matched. If it does not, check that `NEXOS_HOME` still points at the temporary directory in the same shell and that the file is under its `workspace/` directory, then run `nexctl index` again.
+The search result should point to `project-notes.md`, showing that the sample document was indexed and matched. If it does not, re-run the block and check that the sample file is created under the temporary store's `workspace/` directory before `nexctl index` runs.
 
-When you are done, remove the temporary store and unset the variable so later commands use your normal store again:
-
-```bash
-rm -rf "$tmp"
-unset NEXOS_HOME
-```
-
-Only use sample data for a first run like this; do not copy sensitive documents into a temporary store just to test search.
+When the subshell exits, the validated temporary directory is removed automatically and your shell keeps whatever `NEXOS_HOME` it had before — there is nothing to unset. Only use sample data for a first run like this; do not copy sensitive documents into a temporary store just to test search.
 
 ## Workspace time machine
 
